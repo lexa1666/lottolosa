@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-CP = Path("crosspoint-src")
+CP = ROOT.parent / "crosspoint-src"
 if not CP.exists():
     raise SystemExit("Expected CrossPoint checkout at ./crosspoint-src")
 
