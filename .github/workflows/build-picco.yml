@@ -1,0 +1,50 @@
+name: Build BOOX Picco firmware
+on:
+  workflow_dispatch:
+  push:
+    branches: [crosspoint-picco]
+    paths:
+      - "crosspoint/**"
+      - ".github/workflows/build-picco.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Lottolosa
+        uses: actions/checkout@v4
+        with:
+          path: lottolosa
+      - name: Checkout CrossPoint with submodules
+        uses: actions/checkout@v4
+        with:
+          repository: crosspoint-reader/crosspoint-reader
+          ref: develop
+          submodules: recursive
+          path: crosspoint-src
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio
+      - name: Apply Lottolosa integration
+        working-directory: lottolosa
+        run: python crosspoint/apply_crosspoint_patch.py
+      - name: Build BOOX Picco
+        working-directory: crosspoint-src
+        run: pio run -e picco
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lottolosa-crosspoint-picco
+          path: |
+            crosspoint-src/.pio/build/picco/firmware.bin
+            crosspoint-src/.pio/build/picco/bootloader.bin
+            crosspoint-src/.pio/build/picco/partitions.bin
+          if-no-files-found: error
