@@ -1,33 +1,29 @@
 # Lottolosa on CrossPoint / BOOX Picco
 
-This folder is the first native-port layer for the existing Lottolosa v3.8
-application. The original `index.html`, PWA manifest, service worker and icons
-are left unchanged.
+This folder contains a native C++ simulation core and a CrossPoint downstream
+integration patch. The original Lottolosa PWA files remain untouched.
 
-## Current state
+## Native menu integration
 
-- `lottolosa_core.h/.cpp`: platform-independent C++ simulation core.
-- No browser, network, filesystem or dynamic allocation is required by the core.
-- Twelve tips, Quicktipp generation, draw simulation, prize counters, number
-  frequencies, total winnings, costs and balance are represented.
-- The current web app's example prize values and its additional-number model
-  are intentionally preserved for parity.
+The workflow checks out the CrossPoint `develop` branch with submodules,
+copies the native Lottolosa activity into `src/activities/lottolosa`, adds a
+"Lottolosa" entry after Settings in the Home menu, and builds the Picco profile
+(`pio run -e picco`).
 
-## Important rules note
+Controls in this first native screen:
+- Up: generate twelve new Quicktipp rows.
+- Down: cycle 1, 10, 20 or 50 years (52 draws/year).
+- Confirm: run the selected offline simulation.
+- Back: return to CrossPoint.
 
-The web app currently models a separate additional number (ZZ) from 1 to 49
-and uses fixed example prizes. This is not a verified implementation of the
-official Lotto 6aus49 prize rules or current WestLotto ticket prices. The native
-port preserves the existing simulator behavior rather than silently changing
-the game's rules.
+## Current limitations
 
-## CrossPoint integration still required
+This is an initial native port, not feature parity with every element of the
+web UI. The web app's current prize values and cost model are carried over.
+The first screen shows the twelve tips and aggregate results; the frequent
+number display and the "until six" mode still need a later UI pass.
 
-The C++ core is deliberately independent of CrossPoint UI APIs. The next step
-is to add a `LottolosaActivity` to a CrossPoint source checkout and expose it
-from the Home menu. That requires a downstream CrossPoint firmware build for
-`env:picco`; this repository alone is not a complete firmware source tree.
-
-Do not flash a binary until the target-specific build, app-only image layout,
-and BOOX Picco recovery path have been verified. CrossPoint's Picco profile
-documents app-only updates; a full-chip flash is not part of this project.
+The build workflow is configured but has not yet been run. No firmware image
+is considered tested or safe to flash until GitHub Actions succeeds and the
+Picco-specific app-only update image and recovery procedure are checked.
+Do not flash a full-chip image or overwrite the vendor bootloader/NVS.
